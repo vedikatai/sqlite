@@ -22,10 +22,7 @@
 */
 void sqlite3HashInit(Hash *pNew){
   assert( pNew!=0 );
-  pNew->first = 0;
-  pNew->count = 0;
-  pNew->htsize = 0;
-  pNew->ht = 0;
+  memset(pNew, 0, sizeof(*pNew));
 }
 
 /* Remove all entries from a hash table.  Reclaim all memory.
@@ -209,8 +206,9 @@ static void removeElement(
   sqlite3_free( elem );
   pH->count--;
   if( pH->count==0 ){
+    /* Last entry removed: reclaim the bucket array and restore the
+    ** table to the fully empty state (first already NULL above). */
     assert( pH->first==0 );
-    assert( pH->count==0 );
     sqlite3HashClear(pH);
   }
 }

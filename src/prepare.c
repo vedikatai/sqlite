@@ -521,7 +521,7 @@ static void schemaIsValid(Parse *pParse){
       openedTransaction = 1;
     }
 
-    /* Read the schema cookie from the database. If it does not match the 
+    /* Read the schema cookie from the database. If it does not match the
     ** value stored as part of the in-memory schema representation,
     ** set Parse.rc to SQLITE_SCHEMA. */
     sqlite3BtreeGetMeta(pBt, BTREE_SCHEMA_VERSION, (u32 *)&cookie);
@@ -531,7 +531,7 @@ static void schemaIsValid(Parse *pParse){
       sqlite3ResetOneSchema(db, iDb);
     }
 
-    /* Close the transaction, if one was opened. */
+    /* Close the transaction, if one was opened for this cookie probe. */
     if( openedTransaction ){
       sqlite3BtreeCommit(pBt);
     }

@@ -18,7 +18,13 @@
 
 /*
 ** Variables in which to record status information.
+**
+** SQLITE_STATUS_COUNT is one greater than the highest SQLITE_STATUS_*
+** opcode that stores a running counter or high-water mark here.  Keep
+** the nowValue/mxValue arrays and statMutex[] in lock-step with that
+** limit so adding a new status opcode is a single coordinated edit.
 */
+#define SQLITE_STATUS_COUNT 10
 #if SQLITE_PTRSIZE>4
 typedef sqlite3_int64 sqlite3StatValueType;
 #else
@@ -26,15 +32,15 @@ typedef u32 sqlite3StatValueType;
 #endif
 typedef struct sqlite3StatType sqlite3StatType;
 static SQLITE_WSD struct sqlite3StatType {
-  sqlite3StatValueType nowValue[10];  /* Current value */
-  sqlite3StatValueType mxValue[10];   /* Maximum value */
+  sqlite3StatValueType nowValue[SQLITE_STATUS_COUNT];  /* Current value */
+  sqlite3StatValueType mxValue[SQLITE_STATUS_COUNT];   /* Maximum value */
 } sqlite3Stat = { {0,}, {0,} };
 
 /*
 ** Elements of sqlite3Stat[] are protected by either the memory allocator
 ** mutex, or by the pcache1 mutex.  The following array determines which.
 */
-static const char statMutex[] = {
+static const char statMutex[SQLITE_STATUS_COUNT] = {
   0,  /* SQLITE_STATUS_MEMORY_USED */
   1,  /* SQLITE_STATUS_PAGECACHE_USED */
   1,  /* SQLITE_STATUS_PAGECACHE_OVERFLOW */

@@ -24,7 +24,7 @@ static void callCollNeeded(sqlite3 *db, int enc, const char *zName){
   assert( !db->xCollNeeded || !db->xCollNeeded16 );
   if( db->xCollNeeded ){
     char *zExternal = sqlite3DbStrDup(db, zName);
-    if( !zExternal ) return;
+    if( zExternal==0 ) return;
     db->xCollNeeded(db->pCollNeededArg, db, enc, zExternal);
     sqlite3DbFree(db, zExternal);
   }
@@ -81,7 +81,7 @@ int sqlite3CheckCollSeq(Parse *pParse, CollSeq *pColl){
     const char *zName = pColl->zName;
     sqlite3 *db = pParse->db;
     CollSeq *p = sqlite3GetCollSeq(pParse, ENC(db), pColl, zName);
-    if( !p ){
+    if( p==0 ){
       return SQLITE_ERROR;
     }
     assert( p==pColl );
@@ -112,7 +112,7 @@ static CollSeq *findCollSeqEntry(
   CollSeq *pColl;
   pColl = sqlite3HashFind(&db->aCollSeq, zName);
 
-  if( 0==pColl && create ){
+  if( pColl==0 && create ){
     int nName = sqlite3Strlen30(zName) + 1;
     pColl = sqlite3DbMallocZero(db, 3*sizeof(*pColl) + nName);
     if( pColl ){
@@ -212,20 +212,20 @@ CollSeq *sqlite3GetCollSeq(
   sqlite3 *db = pParse->db;
 
   p = pColl;
-  if( !p ){
+  if( p==0 ){
     p = sqlite3FindCollSeq(db, enc, zName, 0);
   }
-  if( !p || !p->xCmp ){
+  if( p==0 || p->xCmp==0 ){
     /* No collation sequence of this type for this encoding is registered.
     ** Call the collation factory to see if it can supply us with one.
     */
     callCollNeeded(db, enc, zName);
     p = sqlite3FindCollSeq(db, enc, zName, 0);
   }
-  if( p && !p->xCmp && synthCollSeq(db, p) ){
+  if( p && p->xCmp==0 && synthCollSeq(db, p) ){
     p = 0;
   }
-  assert( !p || p->xCmp );
+  assert( p==0 || p->xCmp );
   if( p==0 ){
     sqlite3ErrorMsg(pParse, "no such collation sequence: %s", zName);
     pParse->rc = SQLITE_ERROR_MISSING_COLLSEQ;
@@ -260,7 +260,7 @@ CollSeq *sqlite3LocateCollSeq(Parse *pParse, const char *zName){
   CollSeq *pColl;
 
   pColl = sqlite3FindCollSeq(db, enc, zName, initbusy);
-  if( !initbusy && (!pColl || !pColl->xCmp) ){
+  if( initbusy==0 && (pColl==0 || pColl->xCmp==0) ){
     pColl = sqlite3GetCollSeq(pParse, enc, pColl, zName);
   }
 
@@ -388,7 +388,7 @@ void sqlite3InsertBuiltinFuncs(
 ** NULL if the function does not exist.
 **
 ** If the createFlag argument is true, then a new (blank) FuncDef
-** structure is created and liked into the "db" structure if a
+** structure is created and linked into the "db" structure if a
 ** no matching function previously existed.
 **
 ** If nArg is -2, then the first valid function found is returned.  A
@@ -534,9 +534,9 @@ Schema *sqlite3SchemaGet(sqlite3 *db, Btree *pBt){
   }else{
     p = (Schema *)sqlite3DbMallocZero(0, sizeof(Schema));
   }
-  if( !p ){
+  if( p==0 ){
     sqlite3OomFault(db);
-  }else if ( 0==p->file_format ){
+  }else if( p->file_format==0 ){
     sqlite3HashInit(&p->tblHash);
     sqlite3HashInit(&p->idxHash);
     sqlite3HashInit(&p->trigHash);
