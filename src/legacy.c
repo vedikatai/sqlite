@@ -55,7 +55,7 @@ int sqlite3_exec(
     if( rc!=SQLITE_OK ){
       continue;
     }
-    if( !pStmt ){
+    if( pStmt==0 ){
       /* this happens for a comment or white-space */
       zSql = zLeftover;
       continue;
@@ -67,10 +67,10 @@ int sqlite3_exec(
       rc = sqlite3_step(pStmt);
 
       /* Invoke the callback function if required */
-      if( xCallback && (SQLITE_ROW==rc || 
-          (SQLITE_DONE==rc && !callbackIsInit
-                           && db->flags&SQLITE_NullCallback)) ){
-        if( !callbackIsInit ){
+      if( xCallback!=0 && (rc==SQLITE_ROW ||
+          (rc==SQLITE_DONE && callbackIsInit==0
+                           && (db->flags & SQLITE_NullCallback)!=0)) ){
+        if( callbackIsInit==0 ){
           nCol = sqlite3_column_count(pStmt);
           azCols = sqlite3DbMallocRaw(db, (2*nCol+1)*sizeof(const char*));
           if( azCols==0 ){
@@ -88,7 +88,7 @@ int sqlite3_exec(
           azVals = &azCols[nCol];
           for(i=0; i<nCol; i++){
             azVals[i] = (char *)sqlite3_column_text(pStmt, i);
-            if( !azVals[i] && sqlite3_column_type(pStmt, i)!=SQLITE_NULL ){
+            if( azVals[i]==0 && sqlite3_column_type(pStmt, i)!=SQLITE_NULL ){
               sqlite3OomFault(db);
               goto exec_out;
             }

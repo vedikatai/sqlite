@@ -337,7 +337,7 @@ static void sqlite3MemFree(void *pPrior){
 ** For this debugging implementation, we *always* make a copy of the
 ** allocation into a new place in memory.  In this way, if the 
 ** higher level code is using pointer to the old allocation, it is 
-** much more likely to break and we are much more liking to find
+** much more likely to break and we are much more likely to find
 ** the error.
 */
 static void *sqlite3MemRealloc(void *pPrior, int nByte){

@@ -14,7 +14,7 @@
 **
 ** A bitmap is used to record which pages of a database file have been
 ** journalled during a transaction, or which pages have the "dont-write"
-** property.  Usually only a few pages are meet either condition.
+** property.  Usually only a few pages meet either condition.
 ** So the bitmap is usually sparse and has low cardinality.
 ** But sometimes (for example when during a DROP of a large table) most
 ** or all of the pages in a database can get journalled.  In those cases,
@@ -26,7 +26,7 @@
 ** All bits are clear when the bitmap is created.  Individual bits
 ** may be set or cleared one at a time.
 **
-** Test operations are about 100 times more common that set operations.
+** Test operations are about 100 times more common than set operations.
 ** Clear operations are exceedingly rare.  There are usually between
 ** 5 and 500 set operations per Bitvec object, though the number of sets can
 ** sometimes grow into tens of thousands or larger.  The size of the

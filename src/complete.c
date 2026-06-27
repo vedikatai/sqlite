@@ -51,12 +51,12 @@ extern const char sqlite3IsEbcdicIdChar[];
 /*
 ** Return zero if the given SQL string is complete - if all comments,
 ** string and blob literals, and quoted identifiers have been closed and
-** if the entire string ends with ";" and possible with ";END;" if the
+** if the entire string ends with ";" and possibly with ";END;" if the
 ** string is a CREATE TRIGGER statement.  A non-zero return indicates
 ** that the string is incomplete.  Bits of the return value indicate
 ** what is missing and is needed to close out the statement.
 **
-** Special handling is require for CREATE TRIGGER statements.
+** Special handling is required for CREATE TRIGGER statements.
 ** Whenever the CREATE TRIGGER keywords are seen, the statement
 ** must end with ";END;".
 **
@@ -81,8 +81,8 @@ extern const char sqlite3IsEbcdicIdChar[];
 **
 **   xx == '\''            Incomplete string or blob literal
 **   xx == '"'             Incomplete quoted identifier
-**   xx == '`'             Incompelte MySQL-style quoted identifier
-**   xx == ']'             Incomplete SQLServer-style quoted identifer
+**   xx == '`'             Incomplete MySQL-style quoted identifier
+**   xx == ']'             Incomplete SQLServer-style quoted identifier
 **   xx == '-'             Incomplete SQL-style comment
 **   xx == '/'             Incomplete C-style comment
 **   xx != 0               New values of xx may be added in the future
@@ -186,11 +186,12 @@ sqlite3_int64 sqlite3_incomplete(const char *zSql){
      /* 7 END     */ 1,
   };
 
-#ifdef SQLITE_ENABLE_API_ARMOR
+  /* Always reject a NULL input.  This is a newer public API entry point,
+  ** so prefer a defined SQLITE_MISUSE result over undefined behavior even
+  ** when SQLITE_ENABLE_API_ARMOR is not defined. */
   if( zSql==0 ){
     return SQLITE_MISUSE_BKPT;
   }
-#endif
 
   while( *zSql ){
     switch( *zSql ){

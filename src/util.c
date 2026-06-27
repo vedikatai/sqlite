@@ -440,7 +440,7 @@ int sqlite3StrICmp(const char *zLeft, const char *zRight){
   return c;
 }
 int sqlite3_strnicmp(const char *zLeft, const char *zRight, int N){
-  register unsigned char *a, *b;
+  unsigned char *a, *b;
   if( zLeft==0 ){
     return zRight ? -1 : 0;
   }else if( zRight==0 ){
